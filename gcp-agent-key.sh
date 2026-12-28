@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Ensures a static JSON key for the claude-code service account exists as a
 # Docker secret source file under ~/.gcp-agent-secrets/ -- deliberately outside
-# /workspace, since compose.yml's .:/workspace:cached mount would otherwise
+# the workspace, since compose.yml's ..:/workspace:cached mount would otherwise
 # expose a repo-relative secrets directory as plain files inside the container
 # too (same reasoning as aws-agent-session.sh). compose.yml's `secrets:` block
 # picks this up and Compose mounts it read-only at
@@ -30,7 +30,7 @@ if [ -s "$KEY_FILE" ]; then
   exit 0
 fi
 # Project ID (and, optionally, a non-default service account name) come from
-# .env rather than being hardcoded here -- .env is gitignored and Read-denied
+# .devcontainer/.env rather than being hardcoded here -- .env is gitignored and Read-denied
 # for Claude Code, unlike this script itself. Sourced relative to this
 # script's own location (not cwd) since this runs both as a manual host
 # command and as devcontainer.json's initializeCommand.
@@ -41,7 +41,7 @@ if [ -f "$SCRIPT_DIR/.env" ]; then
   . "$SCRIPT_DIR/.env"
   set +a
 fi
-: "${GCP_PROJECT_ID:?Set GCP_PROJECT_ID in .env}"
+: "${GCP_PROJECT_ID:?Set GCP_PROJECT_ID in .devcontainer/.env}"
 GCP_SERVICE_ACCOUNT_NAME="${GCP_SERVICE_ACCOUNT_NAME:-claude-code}"
 mkdir -p "$SECRETS_DIR"
 chmod 700 "$SECRETS_DIR"

@@ -2,7 +2,7 @@
 # Mints a short-lived session from the host's terraform_state AWS profile (a
 # role with read/write access to Terraform state) and writes it as Docker
 # secret source files under ~/.aws-terraform-secrets/ --
-# deliberately outside /workspace, since compose.yml's .:/workspace:cached mount
+# deliberately outside the workspace, since compose.yml's ..:/workspace:cached mount
 # would otherwise expose a repo-relative secrets directory as plain files inside
 # the container too, defeating the point.
 # Unlike aws-agent-session.sh's ai_agent session, compose.yml mounts these at the

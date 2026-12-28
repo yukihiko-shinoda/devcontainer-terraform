@@ -1,3 +1,4 @@
+# Copy this file to tfp.yml in the workspace root (beside .devcontainer), and run tfp there.
 # You can define multiple terraform projects as dictionary.
 # The key of dictionary be the options of command line option: --prj .
 # Like: pytest tests --prj terraform-project-a

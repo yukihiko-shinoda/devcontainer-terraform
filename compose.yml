@@ -1,5 +1,7 @@
 services:
   tenv:
+    # Overrides default command so things don't shut down after the process ends.
+    command: sleep infinity
     build:
       context: .
       args:
@@ -29,7 +31,7 @@ services:
       AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-ap-northeast-1}
     # Docker Secrets, not env vars or a mounted file: aws-agent-session.sh writes
     # these under ~/.aws-agent-secrets/ on the HOST -- deliberately outside
-    # /workspace, since the .:/workspace:cached mount below would otherwise expose
+    # /workspace, since the ..:/workspace:cached mount below would otherwise expose
     # a repo-relative secrets directory as plain files inside the container too.
     # Compose mounts them read-only at /opt/claude-agent-secrets/* inside the
     # container (not the default /run/secrets/*, which Claude Code's own sandbox
@@ -83,7 +85,8 @@ services:
     security_opt:
       - seccomp:unconfined
     volumes:
-      - .:/workspace:cached
+      # The workspace root: the parent of this repository, which is cloned as .devcontainer.
+      - ..:/workspace:cached
       - /workspace/.venv
       - ~/.claude:/root/.claude
       - ~/.claude.json:/root/.claude.json

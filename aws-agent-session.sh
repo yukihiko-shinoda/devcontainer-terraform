@@ -1,8 +1,8 @@
 #!/usr/bin/env sh
 # Mints a short-lived, ReadOnlyAccess-scoped session from the ai_agent role (see
 # iam-role.md) and writes it as Docker secret source files under
-# ~/.aws-agent-secrets/ -- deliberately outside /workspace, since compose.yml's
-# .:/workspace:cached mount would otherwise expose a repo-relative secrets
+# ~/.aws-agent-secrets/ -- deliberately outside the workspace, since compose.yml's
+# ..:/workspace:cached mount would otherwise expose a repo-relative secrets
 # directory as plain files inside the container too, defeating the point.
 # compose.yml's `secrets:` block picks these up and Compose mounts them
 # read-only at /opt/claude-agent-secrets/* inside the container -- not the

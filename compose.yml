@@ -10,19 +10,19 @@ services:
         DOCKER_BASE_IMAGE: futureys/claude-code-python-development:20261228120500
         # - Releases · tofuutils/tenv
         #   https://github.com/tofuutils/tenv/releases
-        TENV_VERSION: v4.16.9
+        TENV_VERSION: v4.17.0
         # - Releases · terraform-linters/tflint
         #   https://github.com/terraform-linters/tflint/releases
         TFLINT_VERSION: v0.66.0
         # - Releases · aquasecurity/trivy
         #   https://github.com/aquasecurity/trivy/releases
-        TRIVY_VERSION: v0.76.2
+        TRIVY_VERSION: v0.77.0
         # - Releases · aws-cloudformation/cloudformation-guard
         #   https://github.com/aws-cloudformation/cloudformation-guard/releases
         GUARD_VERSION: 2.1.4
         # - Cloud SDK release notes  |  Google Cloud CLI Documentation
         #   https://cloud.google.com/sdk/docs/release-notes
-        GCLOUD_VERSION: 594.0.0
+        GCLOUD_VERSION: 596.0.2
         # - Releases · googleworkspace/cli
         #   https://github.com/googleworkspace/cli/releases
         GWS_VERSION: 0.22.5

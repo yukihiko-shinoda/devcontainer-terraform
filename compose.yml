@@ -7,7 +7,7 @@ services:
       args:
         # - futureys/claude-code-python-development - Docker Image
         #   https://hub.docker.com/r/futureys/claude-code-python-development/tags
-        DOCKER_BASE_IMAGE: futureys/claude-code-python-development:20261228120500
+        DOCKER_BASE_IMAGE: &base_image futureys/claude-code-python-development:20261230190000
         # - Releases · tofuutils/tenv
         #   https://github.com/tofuutils/tenv/releases
         TENV_VERSION: v4.17.0
@@ -42,11 +42,6 @@ services:
     # aws-agent-credentials.sh) reads them from there. Never shows up in
     # `docker inspect` env output, unlike an environment: entry would.
     secrets:
-      # Mounted at /opt/claude-agent-secrets/, not the default /run/secrets/,
-      # so git-agent-credential-helper.sh (see Dockerfile) can read it from
-      # inside Claude Code's own Bash sandbox, which keeps /run/secrets
-      # denied but allow-lists /opt/claude-agent-secrets/*.
-      - source: GIT_AUTH_TOKEN
       - source: slack_webhook_url
       - source: slack_bot_token
       - source: hookbell_slack_channel_id
@@ -94,11 +89,33 @@ services:
       - /workspace/.venv
       - ~/.claude:/root/.claude
       - ~/.claude.json:/root/.claude.json
+      # The GitHub token for Claude Code, written by github-app-token-refresher below. git and gh of the
+      # base image read it on each call. Not under /run/secrets, which Claude Code's sandbox denies.
+      - github-agent-token:/opt/github-agent-token:ro
+  # Issues a new token of the GitHub App for AI agents every 30 minutes. In a container of its own, so that
+  # Claude Code can read the token, which expires after 1 hour, but never the private key.
+  github-app-token-refresher:
+    image: *base_image
+    entrypoint: [github-app-token-refresher]
+    environment:
+      GITHUB_APP_CLIENT_ID: ${GITHUB_APP_CLIENT_ID}
+      GITHUB_APP_OWNER: ${GITHUB_APP_OWNER}
+      # The only repositories that Claude Code can access with the token, separated by spaces.
+      GITHUB_APP_REPOSITORIES: ${GITHUB_APP_REPOSITORIES}
+    secrets:
+      # Copied from 1Password on the host by github-agent-key.sh. Never add it to the tenv service.
+      # After the key is changed, this container must be restarted to read the new file.
+      - source: github_app_private_key
+    volumes:
+      - github-agent-token:/opt/github-agent-token
+    restart: unless-stopped
+volumes:
+  github-agent-token:
 secrets:
-  GIT_AUTH_TOKEN:
-    environment: GIT_AUTH_TOKEN
   git_auth_token_apply_to_github:
     environment: GIT_AUTH_TOKEN_APPLY_TO_GITHUB
+  github_app_private_key:
+    file: ${HOME}/.github-agent-secrets/private-key.pem
   slack_webhook_url:
     environment: SLACK_WEBHOOK_URL
   slack_bot_token:

@@ -39,6 +39,9 @@
 		//   exists on the host. Unlike the AWS session, this key never expires, so
 		//   the script only creates it once and no-ops on every later run.
 		"gcp-agent-key": "${localWorkspaceFolder}/.devcontainer/gcp-agent-key.sh",
+		// - github-agent-key.sh: copies the private key of the GitHub App for AI agents from
+		//   1Password to the host. Only the github-app-token-refresher container mounts it.
+		"github-agent-key": "${localWorkspaceFolder}/.devcontainer/github-agent-key.sh",
 		// - link-workspace-files.sh: links the shared Claude Code settings into the workspace
 		//   root, keeping any existing file. Not in postCreateCommand, because the container
 		//   runs as root (so on a Linux host the link would be owned by root), and because

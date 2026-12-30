@@ -72,6 +72,12 @@ Configure `tfp.yml` in the workspace root (copy from `.devcontainer/tfp.yml.dist
   `/usr/local/bin/aws-terraform-credentials`) backs a dedicated profile in the same `AWS_CONFIG_FILE`, which a
   Terraform project's `backend "s3"` can name as its `profile`. Consequently `terraform init`/`plan`/`apply` for a
   project using that profile work only from the user's own terminal, never from Claude Code.
+- **GitHub credentials**: Claude Code uses GitHub as a GitHub App, never as the user. `github-agent-key.sh` (host-side,
+  also via `initializeCommand`) copies the App's private key from 1Password into `~/.github-agent-secrets/` on the host.
+  Only the `github-app-token-refresher` service gets it, as a Docker secret. The script replaces the file only when the
+  key has changed, because a running container can lose a replaced file; restart the service after such a change. The
+  service writes a token that expires after 1 hour to the `github-agent-token` volume, which `tenv` mounts
+  read-only at `/opt/github-agent-token`. `git` and `gh` of the base image read the token there on each call. Never mount the private key into `tenv`.
 - **GCP/Google Drive credentials**: a separate chain from the AWS one above, for Claude Code to update specific
   Google Docs via the `gws` CLI, called directly from Bash exactly as its own `--help`/`gws schema` document it
   (`gws docs documents batchUpdate --params '{"documentId": "..."}' --json '{"requests": [...]}'`, etc.), not

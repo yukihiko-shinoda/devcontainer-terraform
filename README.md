@@ -108,6 +108,25 @@ long-lived AWS key never enters it. From a real host terminal (not through Claud
    .devcontainer/gcp-agent-key.sh
    ```
 
+4. Prepare a GitHub App, so that Claude Code uses GitHub as the App instead of as you:
+
+   1. Create a GitHub App with the [repository permissions for Claude Code], and install it on the repositories to work on
+   2. Generate a private key of the App, store it in 1Password as an SSH Key item, and delete the downloaded file
+   3. Set the following all variables in `.devcontainer/.env.op`:
+
+      | Variable | Value |
+      | --- | --- |
+      | `GITHUB_APP_CLIENT_ID` | Client ID of the App |
+      | `GITHUB_APP_OWNER` | Account that the App is installed on |
+      | `GITHUB_APP_REPOSITORIES` | Names of the repositories that Claude Code can access, separated by spaces, in quotes |
+      | `GITHUB_APP_PRIVATE_KEY_ITEM` | `<vault>/<item>` of the private key in quotes, without `op://` |
+
+   4. Copy the private key to the host once, to check the settings:
+
+      ```console
+      .devcontainer/github-agent-key.sh
+      ```
+
 #### 5\. Reopen in Container
 
 Open the workspace directory (not `.devcontainer`) in Visual Studio Code:
@@ -266,6 +285,7 @@ Your Terraform projects, `tfp.yml`, and the generated `*.code-workspace` files s
 [HashiCorp Terraform Extension]: https://marketplace.visualstudio.com/items?itemName=HashiCorp.terraform
 [TFLint]: https://github.com/terraform-linters/tflint
 [tfp]: https://github.com/yukihiko-shinoda/tfp
+[repository permissions for Claude Code]: https://github.com/yukihiko-shinoda/dockerfile-claude-code-python-development#let-claude-code-use-github-as-a-github-app
 [GitHub provider]: https://registry.terraform.io/providers/integrations/github/latest/docs
 [fine-grained personal access token]: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens
 [Docker Desktop]: https://www.docker.com/products/docker-desktop

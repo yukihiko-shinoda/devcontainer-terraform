@@ -75,6 +75,10 @@ services:
       - source: terraform_state_aws_access_key_id
       - source: terraform_state_aws_secret_access_key
       - source: terraform_state_aws_session_token
+      # Fine-grained PAT with admin write, for applying the Terraform GitHub
+      # provider. No `target` for the same reason as the Terraform state session
+      # above: only the user's own terminal can read it, never Claude Code.
+      - source: git_auth_token_apply_to_github
     # Claude Code's built-in Bash sandbox uses bubblewrap, which needs the unshare/mount/
     # pivot_root syscalls to build its sandbox -- Docker's default seccomp filter blocks
     # those, so it's removed here. CAP_SYS_ADMIN was also added alongside this at first
@@ -93,6 +97,8 @@ services:
 secrets:
   GIT_AUTH_TOKEN:
     environment: GIT_AUTH_TOKEN
+  git_auth_token_apply_to_github:
+    environment: GIT_AUTH_TOKEN_APPLY_TO_GITHUB
   slack_webhook_url:
     environment: SLACK_WEBHOOK_URL
   slack_bot_token:

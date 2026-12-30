@@ -175,6 +175,38 @@ tfp run terraform-project-a -n 3
 ```
 
 <!-- markdownlint-disable-next-line MD026 -->
+### How do I apply a project that uses the GitHub provider?
+
+`tf-apply-gh` runs `terraform apply` in the current directory, with the [GitHub provider] authenticated by a token that
+Claude Code can't read. Prepare the token once:
+
+1. Create a [fine-grained personal access token] with the repository permissions that your project manages, such as
+   read and write access to `Administration` for repository settings
+2. Set `GIT_AUTH_TOKEN_APPLY_TO_GITHUB` in `.devcontainer/.env.op` to its [1Password secret reference]
+3. Run `Dev Containers: Rebuild Container` from the Command Palette
+
+Then run the following in your own terminal inside the container:
+
+```console
+cd <project directory name>
+terraform init
+tf-apply-gh
+```
+
+Any arguments are passed to `terraform apply`. EX:
+
+```console
+tf-apply-gh -parallelism=5
+```
+
+For other commands such as `terraform plan`, pass the token to that command only, instead of using `export`, so that it
+doesn't stay in your shell:
+
+```console
+GITHUB_TOKEN="$(cat /run/secrets/git_auth_token_apply_to_github)" terraform plan
+```
+
+<!-- markdownlint-disable-next-line MD026 -->
 ### How do I refresh an AWS session once it has expired?
 
 The sealed `ai_agent` session lasts until the assumed role's own session duration elapses, after which AWS
@@ -234,6 +266,8 @@ Your Terraform projects, `tfp.yml`, and the generated `*.code-workspace` files s
 [HashiCorp Terraform Extension]: https://marketplace.visualstudio.com/items?itemName=HashiCorp.terraform
 [TFLint]: https://github.com/terraform-linters/tflint
 [tfp]: https://github.com/yukihiko-shinoda/tfp
+[GitHub provider]: https://registry.terraform.io/providers/integrations/github/latest/docs
+[fine-grained personal access token]: https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens
 [Docker Desktop]: https://www.docker.com/products/docker-desktop
 [Visual Studio Code]: https://code.visualstudio.com/
 [Remote Development Extension Pack]: https://marketplace.visualstudio.com/items?itemName=ms-vscode-remote.vscode-remote-extensionpack

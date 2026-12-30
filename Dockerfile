@@ -98,6 +98,9 @@ RUN chmod +x /usr/local/bin/aws-agent-credentials /usr/local/bin/aws-terraform-c
  && mkdir -p /root/.aws-agent-config \
  && printf '[default]\ncredential_process = /usr/local/bin/aws-agent-credentials\n\n[profile terraform_state]\ncredential_process = /usr/local/bin/aws-terraform-credentials\n' > /root/.aws-agent-config/config
 ENV AWS_CONFIG_FILE=/root/.aws-agent-config/config
+# Shortcut for the user's own terminal: terraform apply with the GitHub admin PAT
+COPY ./tf-apply-gh.sh /usr/local/bin/tf-apply-gh
+RUN chmod +x /usr/local/bin/tf-apply-gh
 # Guard
 # RUN curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/aws-cloudformation/cloudformation-guard/main/install-guard.sh | sh
 # Install legacy version by arranging following method:

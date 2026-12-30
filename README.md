@@ -194,10 +194,10 @@ tfp run terraform-project-a -n 3
 ```
 
 <!-- markdownlint-disable-next-line MD026 -->
-### How do I apply a project that uses the GitHub provider?
+### How do I plan and apply a project that uses the GitHub provider?
 
-`tf-apply-gh` runs `terraform apply` in the current directory, with the [GitHub provider] authenticated by a token that
-Claude Code can't read. Prepare the token once:
+`tf-plan-gh` and `tf-apply-gh` run `terraform plan` and `terraform apply` in the current directory, with the
+[GitHub provider] authenticated by a token that Claude Code can't read. Prepare the token once:
 
 1. Create a [fine-grained personal access token] with the repository permissions that your project manages, such as
    read and write access to `Administration` for repository settings
@@ -209,20 +209,21 @@ Then run the following in your own terminal inside the container:
 ```console
 cd <project directory name>
 terraform init
+tf-plan-gh
 tf-apply-gh
 ```
 
-Any arguments are passed to `terraform apply`. EX:
+Any arguments are passed to the `terraform` command. EX:
 
 ```console
 tf-apply-gh -parallelism=5
 ```
 
-For other commands such as `terraform plan`, pass the token to that command only, instead of using `export`, so that it
+For other commands such as `terraform import`, pass the token to that command only, instead of using `export`, so that it
 doesn't stay in your shell:
 
 ```console
-GITHUB_TOKEN="$(cat /run/secrets/git_auth_token_apply_to_github)" terraform plan
+GITHUB_TOKEN="$(cat /run/secrets/git_auth_token_apply_to_github)" terraform import <address> <ID>
 ```
 
 <!-- markdownlint-disable-next-line MD026 -->

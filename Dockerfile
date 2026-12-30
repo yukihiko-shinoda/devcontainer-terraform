@@ -6,8 +6,6 @@ ARG TENV_VERSION \
     TFLINT_VERSION \
 	TRIVY_VERSION \
 	GUARD_VERSION \
-	GCLOUD_VERSION \
-	GWS_VERSION \
     BUILDARCH
 # tenv
 # Reason: Debian stable (fixed by the base image) only receives security and critical fixes,

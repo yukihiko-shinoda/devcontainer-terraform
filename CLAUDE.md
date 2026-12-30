@@ -55,9 +55,10 @@ Configure `tfp.yml` in the workspace root (copy from `.devcontainer/tfp.yml.dist
   (`DOCKER_BASE_IMAGE`, `TENV_VERSION`, `TFLINT_VERSION`, `TRIVY_VERSION`, `GUARD_VERSION`) come from `.env`, which
   is read-denied for Claude Code — edit versions only when told the values.
 - **Toolchain baked into the image**: `tenv` (`TENV_AUTO_INSTALL=true` auto-installs the Terraform version from
-  each project's `.terraform-version`), TFLint, Trivy (via mise), cfn-guard, the `tfp` CLI, the AWS CLI v2, the
-  Google Cloud CLI (`gcloud`), the Google Workspace CLI (`gws`), and `distributions/fmt-test.sh` as
-  `/usr/local/bin/fmt-test`.
+  each project's `.terraform-version`), TFLint, Trivy (via mise), cfn-guard, the `tfp` CLI, the AWS CLI v2,
+  and `distributions/fmt-test.sh` as `/usr/local/bin/fmt-test`.
+- **Tools from the base image**: the Google Cloud CLI (`gcloud`) and the Google Workspace CLI (`gws`, with its
+  credential wrapper). Change their versions in the base image, not here.
 - `VAULT_ADDR` is set to a dummy value so `terraform validate` works on projects with a Vault provider.
 - **AWS credentials**: `~/.aws` is never mounted into the container. `aws-agent-session.sh` runs on the host —
   manually, or automatically via `initializeCommand` in `devcontainer.json` on container
@@ -98,13 +99,13 @@ Configure `tfp.yml` in the workspace root (copy from `.devcontainer/tfp.yml.dist
   `gcp-agent-key.sh` sources relative to its own path, keeping account-identifying values out of version control the
   same way `google-wif-cred-config.json` is kept out below. `compose.yml`
   passes that file in as the `gcp_claude_code_key` Docker secret, mounted read-only at
-  `/opt/claude-agent-secrets/claude-code-key.json` next to the AWS secrets. `gws-agent.sh` activates that key with
+  `/opt/claude-agent-secrets/claude-code-key.json` next to the AWS secrets. The base image's `gws` wrapper activates that key with
   `gcloud auth activate-service-account`, mints a short-lived GCP OAuth access token scoped to `drive`+`documents`
   via `gcloud auth print-access-token`, and `exec`s into the real `gws` binary with that token; it likewise avoids
   hardcoding the project ID for `GOOGLE_WORKSPACE_PROJECT_ID`, extracting it instead from the `project_id` field
   already present in the mounted key file. Unusually, this
-  wrapper is baked in AT `/usr/local/bin/gws` itself (the real downloaded binary is renamed to `gws-real` in the
-  Dockerfile), rather than under a separate name like `gws-agent` — so Claude Code always calls the bare, documented
+  wrapper is baked in AT `/usr/local/bin/gws` itself (the real binary is installed as `gws-real` in the
+  base image), rather than under a separate name like `gws-agent` — so Claude Code always calls the bare, documented
   `gws` interface directly, with credential injection invisible underneath, instead of having to know about a
   bespoke wrapper command. `gws` itself has no *documented* way to accept a service-account key (its published
   inputs are all interactive-OAuth-flow-shaped: `GOOGLE_WORKSPACE_CLI_TOKEN` for a pre-obtained token,
@@ -125,7 +126,7 @@ Configure `tfp.yml` in the workspace root (copy from `.devcontainer/tfp.yml.dist
   explicitly shared with this one identity. This service account has no Domain-Wide Delegation, so its Drive access is scoped by sharing specific folders with its email address as
   Editor — a manual, one-time step per folder, not something Terraform or this Dockerfile can automate. An earlier design chained through AWS Workload Identity Federation impersonation instead of a static
   key, to avoid an unexpiring secret; that WIF plumbing is
-  kept as a fallback but is no longer wired into `Dockerfile` or the `gws` wrapper script (`gws-agent.sh`). The
+  kept as a fallback but is no longer wired into `Dockerfile` or the base image's `gws` wrapper. The
   credential-config JSON that fallback needs (`google-wif-cred-config.json`) is gitignored rather than committed —
   it names this GCP project's number and the `claude-code` service account's email, even though the file holds no
   credential itself — so reviving this fallback means

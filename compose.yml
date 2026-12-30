@@ -20,12 +20,6 @@ services:
         # - Releases · aws-cloudformation/cloudformation-guard
         #   https://github.com/aws-cloudformation/cloudformation-guard/releases
         GUARD_VERSION: 2.1.4
-        # - Cloud SDK release notes  |  Google Cloud CLI Documentation
-        #   https://cloud.google.com/sdk/docs/release-notes
-        GCLOUD_VERSION: 596.0.2
-        # - Releases · googleworkspace/cli
-        #   https://github.com/googleworkspace/cli/releases
-        GWS_VERSION: 0.22.5
     image: futureys/tenv:development
     environment:
       AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-ap-northeast-1}

@@ -67,7 +67,7 @@ RUN apt-get upgrade \
 # Terraform parallel execution tool (tfpcli)
 RUN uv tool install tfpcli
 # test command
-COPY ./fmt-test.sh /usr/local/bin/fmt-test
+COPY ./distributions/fmt-test.sh /usr/local/bin/fmt-test
 RUN chmod +x /usr/local/bin/fmt-test
 # AWS CLI
 # - Installing or updating to the latest version of the AWS CLI - AWS Command Line Interface
@@ -92,15 +92,15 @@ RUN curl --fail "https://awscli.amazonaws.com/awscli-exe-linux-$(uname -m).zip" 
 # aws-terraform-session.sh, aws-terraform-credentials.sh), which Claude Code's
 # sandbox keeps denied -- so only the user's own terminal can use it, e.g. as
 # the `profile` of a Terraform project's S3 backend.
-COPY ./aws-agent-credentials.sh /usr/local/bin/aws-agent-credentials
-COPY ./aws-terraform-credentials.sh /usr/local/bin/aws-terraform-credentials
+COPY ./distributions/aws-agent-credentials.sh /usr/local/bin/aws-agent-credentials
+COPY ./distributions/aws-terraform-credentials.sh /usr/local/bin/aws-terraform-credentials
 RUN chmod +x /usr/local/bin/aws-agent-credentials /usr/local/bin/aws-terraform-credentials \
  && mkdir -p /root/.aws-agent-config \
  && printf '[default]\ncredential_process = /usr/local/bin/aws-agent-credentials\n\n[profile terraform_state]\ncredential_process = /usr/local/bin/aws-terraform-credentials\n' > /root/.aws-agent-config/config
 ENV AWS_CONFIG_FILE=/root/.aws-agent-config/config
 # Shortcuts for the user's own terminal: terraform plan / apply with the GitHub admin PAT
-COPY ./tf-plan-gh.sh /usr/local/bin/tf-plan-gh
-COPY ./tf-apply-gh.sh /usr/local/bin/tf-apply-gh
+COPY ./distributions/tf-plan-gh.sh /usr/local/bin/tf-plan-gh
+COPY ./distributions/tf-apply-gh.sh /usr/local/bin/tf-apply-gh
 RUN chmod +x /usr/local/bin/tf-plan-gh /usr/local/bin/tf-apply-gh
 # Guard
 # RUN curl --proto '=https' --tlsv1.2 -sSf https://raw.githubusercontent.com/aws-cloudformation/cloudformation-guard/main/install-guard.sh | sh

@@ -49,26 +49,29 @@ Configure `tfp.yml` in the workspace root (copy from `.devcontainer/tfp.yml.dist
 
 ## Architecture
 
+- **Script locations**: scripts that are only `COPY`ed into the image by `Dockerfile` live in `distributions/`. Scripts
+  that run from the clone itself (such as on the host through `initializeCommand`) stay at the repository root.
 - **Devcontainer**: `compose.yml` builds the `tenv` service from `Dockerfile`; required build args
   (`DOCKER_BASE_IMAGE`, `TENV_VERSION`, `TFLINT_VERSION`, `TRIVY_VERSION`, `GUARD_VERSION`) come from `.env`, which
   is read-denied for Claude Code — edit versions only when told the values.
 - **Toolchain baked into the image**: `tenv` (`TENV_AUTO_INSTALL=true` auto-installs the Terraform version from
   each project's `.terraform-version`), TFLint, Trivy (via mise), cfn-guard, the `tfp` CLI, the AWS CLI v2, the
-  Google Cloud CLI (`gcloud`), the Google Workspace CLI (`gws`), and `fmt-test.sh` as `/usr/local/bin/fmt-test`.
+  Google Cloud CLI (`gcloud`), the Google Workspace CLI (`gws`), and `distributions/fmt-test.sh` as
+  `/usr/local/bin/fmt-test`.
 - `VAULT_ADDR` is set to a dummy value so `terraform validate` works on projects with a Vault provider.
 - **AWS credentials**: `~/.aws` is never mounted into the container. `aws-agent-session.sh` runs on the host —
   manually, or automatically via `initializeCommand` in `devcontainer.json` on container
   create/rebuild — to assume a read-only `ai_agent` IAM role and mint a short-lived session into
   `~/.aws-agent-secrets/` on the host. `compose.yml` passes those three files in as Docker secrets, mounted
   read-only at `/opt/claude-agent-secrets/*`; the image's baked-in `credential_process` script
-  (`aws-agent-credentials.sh`, wired via `AWS_CONFIG_FILE=/root/.aws-agent-config/config`) reads them from there,
+  (`distributions/aws-agent-credentials.sh`, wired via `AWS_CONFIG_FILE=/root/.aws-agent-config/config`) reads them from there,
   so the long-lived host AWS key never enters the container.
 - **AWS credentials for Terraform state (user-only)**: a second AWS chain, parallel to the `ai_agent` one above but
   deliberately unreachable from Claude Code. `aws-terraform-session.sh` (host-side, also via `initializeCommand`)
   assumes a write-capable IAM role for Terraform state and writes its session into `~/.aws-terraform-secrets/` on the
   host. `compose.yml` passes those three files in as the `terraform_state_aws_*` Docker secrets **without** a
   `target`, so they land at the default `/run/secrets/*` — which Claude Code's sandbox denies — instead of
-  `/opt/claude-agent-secrets/*`. The image's `aws-terraform-credentials.sh` (baked in as
+  `/opt/claude-agent-secrets/*`. The image's `distributions/aws-terraform-credentials.sh` (baked in as
   `/usr/local/bin/aws-terraform-credentials`) backs a dedicated profile in the same `AWS_CONFIG_FILE`, which a
   Terraform project's `backend "s3"` can name as its `profile`. Consequently `terraform init`/`plan`/`apply` for a
   project using that profile work only from the user's own terminal, never from Claude Code.

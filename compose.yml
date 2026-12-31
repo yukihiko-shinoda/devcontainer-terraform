@@ -24,7 +24,7 @@ services:
     environment:
       AWS_DEFAULT_REGION: ${AWS_DEFAULT_REGION:-ap-northeast-1}
     # Docker Secrets, not env vars or a mounted file: aws-agent-session.sh writes
-    # these under ~/.aws-agent-secrets/ on the HOST -- deliberately outside
+    # these under ~/datasets/secrets/aws-agent/ on the HOST -- deliberately outside
     # /workspace, since the ..:/workspace:cached mount below would otherwise expose
     # a repo-relative secrets directory as plain files inside the container too.
     # Compose mounts them read-only at /opt/claude-agent-secrets/* inside the
@@ -47,7 +47,7 @@ services:
       - source: aws_session_token
         target: /opt/claude-agent-secrets/aws_session_token
       # Static claude-code service account key, minted on the host by
-      # gcp-agent-key.sh into ~/.gcp-agent-secrets/ -- placed in the same
+      # gcp-agent-key.sh into ~/datasets/secrets/gcp-agent/ -- placed in the same
       # container directory as the AWS secrets above so Claude Code's own
       # Bash sandbox, which already denies reading /opt/claude-agent-secrets
       # except for the three AWS files explicitly allow-listed there, denies
@@ -55,7 +55,7 @@ services:
       - source: gcp_claude_code_key
         target: /opt/claude-agent-secrets/claude-code-key.json
       # Write-capable Terraform state session, minted on the host
-      # by aws-terraform-session.sh into ~/.aws-terraform-secrets/. Deliberately
+      # by aws-terraform-session.sh into ~/datasets/secrets/aws-terraform/. Deliberately
       # the opposite of the ai_agent secrets above: no `target`, so Compose
       # mounts them at the default /run/secrets/<name>, which Claude Code's own
       # Bash sandbox keeps denied. Only the user's own terminal can read them
@@ -105,11 +105,13 @@ services:
     restart: unless-stopped
 volumes:
   github-agent-token:
+# All secret files are under ~/datasets on the host, so that denying that one directory is enough to keep
+# Claude Code running on the host from reading them.
 secrets:
   git_auth_token_apply_to_github:
     environment: GIT_AUTH_TOKEN_APPLY_TO_GITHUB
   github_app_private_key:
-    file: ${HOME}/.github-agent-secrets/private-key.pem
+    file: ${HOME}/datasets/secrets/github-agent/private-key.pem
   slack_webhook_url:
     environment: SLACK_WEBHOOK_URL
   slack_bot_token:
@@ -119,16 +121,16 @@ secrets:
   hookbell_slack_allowed_user_id:
     environment: HOOKBELL_SLACK_ALLOWED_USER_ID
   aws_access_key_id:
-    file: ${HOME}/.aws-agent-secrets/aws_access_key_id
+    file: ${HOME}/datasets/secrets/aws-agent/aws_access_key_id
   aws_secret_access_key:
-    file: ${HOME}/.aws-agent-secrets/aws_secret_access_key
+    file: ${HOME}/datasets/secrets/aws-agent/aws_secret_access_key
   aws_session_token:
-    file: ${HOME}/.aws-agent-secrets/aws_session_token
+    file: ${HOME}/datasets/secrets/aws-agent/aws_session_token
   gcp_claude_code_key:
-    file: ${HOME}/.gcp-agent-secrets/claude-code-key.json
+    file: ${HOME}/datasets/secrets/gcp-agent/claude-code-key.json
   terraform_state_aws_access_key_id:
-    file: ${HOME}/.aws-terraform-secrets/aws_access_key_id
+    file: ${HOME}/datasets/secrets/aws-terraform/aws_access_key_id
   terraform_state_aws_secret_access_key:
-    file: ${HOME}/.aws-terraform-secrets/aws_secret_access_key
+    file: ${HOME}/datasets/secrets/aws-terraform/aws_secret_access_key
   terraform_state_aws_session_token:
-    file: ${HOME}/.aws-terraform-secrets/aws_session_token
+    file: ${HOME}/datasets/secrets/aws-terraform/aws_session_token

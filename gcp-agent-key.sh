@@ -1,6 +1,6 @@
 #!/usr/bin/env sh
 # Ensures a static JSON key for the claude-code service account exists as a
-# Docker secret source file under ~/.gcp-agent-secrets/ -- deliberately outside
+# Docker secret source file under ~/datasets/secrets/gcp-agent/ -- deliberately outside
 # the workspace, since compose.yml's ..:/workspace:cached mount would otherwise
 # expose a repo-relative secrets directory as plain files inside the container
 # too (same reasoning as aws-agent-session.sh). compose.yml's `secrets:` block
@@ -20,7 +20,7 @@
 # the project owner) -- analogous to aws-agent-session.sh assuming the host's
 # `ai_agent` AWS profile is already configured.
 set -eu
-SECRETS_DIR="${HOME}/.gcp-agent-secrets"
+SECRETS_DIR="${HOME}/datasets/secrets/gcp-agent"
 KEY_FILE="$SECRETS_DIR/claude-code-key.json"
 # -s (exists AND non-empty), not -f: `gcloud iam service-accounts keys create`
 # can leave a truncated 0-byte file behind if it opens the destination before

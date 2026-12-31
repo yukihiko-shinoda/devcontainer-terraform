@@ -11,7 +11,7 @@ set +a
 # "<vault>/<item>" without "op://": `op inject` would replace a full reference in .env.op with the key
 # itself, and so write the key to .env in the mounted workspace.
 : "${GITHUB_APP_PRIVATE_KEY_ITEM:?Set it to <vault>/<item> in .env.op}"
-SECRETS_DIR="$HOME/.github-agent-secrets"
+SECRETS_DIR="$HOME/datasets/secrets/github-agent"
 KEY_FILE="$SECRETS_DIR/private-key.pem"
 umask 077
 mkdir -p "$SECRETS_DIR"

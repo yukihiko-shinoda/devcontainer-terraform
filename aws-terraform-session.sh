@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Mints a short-lived session from the host's terraform_state AWS profile (a
 # role with read/write access to Terraform state) and writes it as Docker
-# secret source files under ~/.aws-terraform-secrets/ --
+# secret source files under ~/datasets/secrets/aws-terraform/ --
 # deliberately outside the workspace, since compose.yml's ..:/workspace:cached mount
 # would otherwise expose a repo-relative secrets directory as plain files inside
 # the container too, defeating the point.
@@ -14,7 +14,7 @@
 # `docker compose up` and as VS Code Dev Containers' initializeCommand; the
 # long-lived key never enters the container either way.
 set -eu
-SECRETS_DIR="${HOME}/.aws-terraform-secrets"
+SECRETS_DIR="${HOME}/datasets/secrets/aws-terraform"
 mkdir -p "$SECRETS_DIR"
 chmod 700 "$SECRETS_DIR"
 CREDS=$(aws configure export-credentials --profile terraform_state --format env-no-export)

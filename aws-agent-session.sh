@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
 # Mints a short-lived, ReadOnlyAccess-scoped session from the ai_agent role (see
 # iam-role.md) and writes it as Docker secret source files under
-# ~/.aws-agent-secrets/ -- deliberately outside the workspace, since compose.yml's
+# ~/datasets/secrets/aws-agent/ -- deliberately outside the workspace, since compose.yml's
 # ..:/workspace:cached mount would otherwise expose a repo-relative secrets
 # directory as plain files inside the container too, defeating the point.
 # compose.yml's `secrets:` block picks these up and Compose mounts them
@@ -13,7 +13,7 @@
 # Containers' initializeCommand; the long-lived key never enters the container
 # either way.
 set -eu
-SECRETS_DIR="${HOME}/.aws-agent-secrets"
+SECRETS_DIR="${HOME}/datasets/secrets/aws-agent"
 mkdir -p "$SECRETS_DIR"
 chmod 700 "$SECRETS_DIR"
 CREDS=$(aws configure export-credentials --profile ai_agent --format env-no-export)

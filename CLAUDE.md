@@ -63,13 +63,13 @@ Configure `tfp.yml` in the workspace root (copy from `.devcontainer/tfp.yml.dist
 - **AWS credentials**: `~/.aws` is never mounted into the container. `aws-agent-session.sh` runs on the host —
   manually, or automatically via `initializeCommand` in `devcontainer.json` on container
   create/rebuild — to assume a read-only `ai_agent` IAM role and mint a short-lived session into
-  `~/.aws-agent-secrets/` on the host. `compose.yml` passes those three files in as Docker secrets, mounted
+  `~/datasets/secrets/aws-agent/` on the host. `compose.yml` passes those three files in as Docker secrets, mounted
   read-only at `/opt/claude-agent-secrets/*`; the image's baked-in `credential_process` script
   (`distributions/aws-agent-credentials.sh`, wired via `AWS_CONFIG_FILE=/root/.aws-agent-config/config`) reads them from there,
   so the long-lived host AWS key never enters the container.
 - **AWS credentials for Terraform state (user-only)**: a second AWS chain, parallel to the `ai_agent` one above but
   deliberately unreachable from Claude Code. `aws-terraform-session.sh` (host-side, also via `initializeCommand`)
-  assumes a write-capable IAM role for Terraform state and writes its session into `~/.aws-terraform-secrets/` on the
+  assumes a write-capable IAM role for Terraform state and writes its session into `~/datasets/secrets/aws-terraform/` on the
   host. `compose.yml` passes those three files in as the `terraform_state_aws_*` Docker secrets **without** a
   `target`, so they land at the default `/run/secrets/*` — which Claude Code's sandbox denies — instead of
   `/opt/claude-agent-secrets/*`. The image's `distributions/aws-terraform-credentials.sh` (baked in as
@@ -77,7 +77,7 @@ Configure `tfp.yml` in the workspace root (copy from `.devcontainer/tfp.yml.dist
   Terraform project's `backend "s3"` can name as its `profile`. Consequently `terraform init`/`plan`/`apply` for a
   project using that profile work only from the user's own terminal, never from Claude Code.
 - **GitHub credentials**: Claude Code uses GitHub as a GitHub App, never as the user. `github-agent-key.sh` (host-side,
-  also via `initializeCommand`) copies the App's private key from 1Password into `~/.github-agent-secrets/` on the host.
+  also via `initializeCommand`) copies the App's private key from 1Password into `~/datasets/secrets/github-agent/` on the host.
   Only the `github-app-token-refresher` service gets it, as a Docker secret. The script replaces the file only when the
   key has changed, because a running container can lose a replaced file; restart the service after such a change. The
   service writes a token that expires after 1 hour to the `github-agent-token` volume, which `tenv` mounts
@@ -92,7 +92,7 @@ Configure `tfp.yml` in the workspace root (copy from `.devcontainer/tfp.yml.dist
   exist there.
   The credential of the `claude-code@<project>.iam.gserviceaccount.com` service account is a
   **static JSON key** minted outside Terraform by `gcp-agent-key.sh` (repo root, same host-side/`initializeCommand`
-  execution model as `aws-agent-session.sh`) into `~/.gcp-agent-secrets/claude-code-key.json` on the host, idempotent
+  execution model as `aws-agent-session.sh`) into `~/datasets/secrets/gcp-agent/claude-code-key.json` on the host, idempotent
   since the key has no expiration (it only mints once, unlike the AWS session's every-run re-mint). The real GCP
   project ID (and, only if it differs from the `claude-code` default, the service account name) are not hardcoded
   in `gcp-agent-key.sh` itself — they come from `GCP_PROJECT_ID`/`GCP_SERVICE_ACCOUNT_NAME` in `.env`, which
